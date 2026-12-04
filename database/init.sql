@@ -4,7 +4,9 @@ CREATE TABLE customer(
     name TEXT NOT NULL,
     email TEXT UNIQUE NOT NULL,
     phoneNumber INTEGER UNIQUE NOT NULL,
-    gender TEXT NOT NULL
+    gender TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'CUSTOMER'
 );
 
 CREATE TABLE employee(
