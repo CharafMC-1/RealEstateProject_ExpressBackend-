@@ -10,12 +10,12 @@ interface CreateEmployeeInput {
 }
 
 interface UpdateEmployeeInput {
-  name?: string;
-  role?: string;
-  password?: string;
-  email?: string;
-  phoneNumber?: number;
-  gender?: string;
+  name: string;
+  role: string;
+  password: string;
+  email: string;
+  phoneNumber: number;
+  gender: string;
 }
 
 interface Employee {
@@ -98,54 +98,28 @@ export const updateEmployee = async (
   id: number,
   employee: UpdateEmployeeInput,
 ): Promise<Employee | null> => {
-  const fields: string[] = [];
-  const values: unknown[] = [];
-
-  if (employee.name !== undefined) {
-    values.push(employee.name);
-    fields.push(`name = $${values.length}`);
-  }
-
-  if (employee.role !== undefined) {
-    values.push(employee.role);
-    fields.push(`role = $${values.length}`);
-  }
-
-  if (employee.email !== undefined) {
-    values.push(employee.email);
-    fields.push(`email = $${values.length}`);
-  }
-
-  if (employee.phoneNumber !== undefined) {
-    values.push(employee.phoneNumber);
-    fields.push(`phonenumber = $${values.length}`);
-  }
-
-  if (employee.gender !== undefined) {
-    values.push(employee.gender);
-    fields.push(`gender = $${values.length}`);
-  }
-
-  if (employee.password !== undefined) {
-    const hashedPassword = await argon2.hash(employee.password);
-
-    values.push(hashedPassword);
-    fields.push(`hashed_password = $${values.length}`);
-  }
-
-  if (fields.length === 0) {
-    return getEmployeeById(id);
-  }
-
-  values.push(id);
+  const hashedPassword = await argon2.hash(employee.password);
 
   const result = await db.query(
     `UPDATE employee
-         SET ${fields.join(", ")}
-         WHERE id = $${values.length}
-         RETURNING id, name, role, email,
-         phonenumber AS "phoneNumber", gender`,
-    values,
+     SET name = $1,
+         role = $2,
+         hashed_password = $3,
+         email = $4,
+         phonenumber = $5,
+         gender = $6
+     WHERE id = $7
+     RETURNING id, name, role, email,
+     phonenumber AS "phoneNumber", gender`,
+    [
+      employee.name,
+      employee.role,
+      hashedPassword,
+      employee.email,
+      employee.phoneNumber,
+      employee.gender,
+      id,
+    ],
   );
 
   if (result.rows.length === 0) {

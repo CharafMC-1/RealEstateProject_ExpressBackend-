@@ -18,7 +18,7 @@ const router = Router();
 router.post("/", validate(createEmployeeSchema), createEmployeeController);
 router.get("/", getAllEmployeesController);
 router.get("/:id", getEmployeeByIdController);
-router.patch("/:id", validate(updateEmployeeSchema), updateEmployeeController);
+router.put("/:id", validate(updateEmployeeSchema), updateEmployeeController);
 router.delete("/:id", deleteEmployeeController);
 
 export default router;

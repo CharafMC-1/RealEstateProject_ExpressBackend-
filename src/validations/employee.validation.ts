@@ -14,8 +14,4 @@ export const createEmployeeSchema = z.object({
   gender: z.enum(["Male", "Female"]),
 });
 
-export const updateEmployeeSchema = createEmployeeSchema
-  .partial()
-  .refine((data) => Object.keys(data).length > 0, {
-    message: "At least one field must be provided",
-  });
+export const updateEmployeeSchema = createEmployeeSchema;
