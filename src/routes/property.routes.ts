@@ -20,7 +20,7 @@ const router = Router();
 router.post("/", validate(createPropertySchema), createPropertyController);
 router.get("/", getAllPropertiesController);
 router.get("/:id", getPropertyByIdController);
-router.patch("/:id", validate(updatePropertySchema), updatePropertyController);
+router.put("/:id", validate(updatePropertySchema), updatePropertyController);
 router.delete("/:id", deletePropertyController);
 
 export default router;

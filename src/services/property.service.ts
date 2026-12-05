@@ -12,18 +12,17 @@ export interface CreatePropertyInput {
   owner?: string | null;
 }
 export interface UpdatePropertyInput {
-  name?: string;
-  price?: number;
-  is_furnished?: boolean;
-  location?: string;
-  area?: number;
-  rooms_number?: number | null;
-  floor?: number;
-  is_sold?: boolean;
-  is_rent?: boolean;
-  owner?: string | null;
+  name: string;
+  price: number;
+  is_furnished: boolean;
+  location: string;
+  area: number;
+  rooms_number: number | null;
+  floor: number;
+  is_sold: boolean;
+  is_rent: boolean;
+  owner: string | null;
 }
-
 export interface Property {
   id: number;
   name: string;
@@ -90,71 +89,33 @@ export async function updateProperty(
   id: number,
   property: UpdatePropertyInput,
 ) {
-  const fields: string[] = [];
-  const values: unknown[] = [];
-
-  if (property.name !== undefined) {
-    values.push(property.name);
-    fields.push(`name = $${values.length}`);
-  }
-
-  if (property.price !== undefined) {
-    values.push(property.price);
-    fields.push(`price = $${values.length}`);
-  }
-
-  if (property.is_furnished !== undefined) {
-    values.push(property.is_furnished);
-    fields.push(`is_furnished = $${values.length}`);
-  }
-
-  if (property.location !== undefined) {
-    values.push(property.location);
-    fields.push(`location = $${values.length}`);
-  }
-
-  if (property.area !== undefined) {
-    values.push(property.area);
-    fields.push(`area = $${values.length}`);
-  }
-
-  if (property.rooms_number !== undefined) {
-    values.push(property.rooms_number);
-    fields.push(`rooms_number = $${values.length}`);
-  }
-
-  if (property.floor !== undefined) {
-    values.push(property.floor);
-    fields.push(`floor = $${values.length}`);
-  }
-
-  if (property.is_sold !== undefined) {
-    values.push(property.is_sold);
-    fields.push(`is_sold = $${values.length}`);
-  }
-
-  if (property.is_rent !== undefined) {
-    values.push(property.is_rent);
-    fields.push(`is_rent = $${values.length}`);
-  }
-
-  if (property.owner !== undefined) {
-    values.push(property.owner);
-    fields.push(`owner = $${values.length}`);
-  }
-
-  if (fields.length === 0) {
-    return getPropertyById(id);
-  }
-
-  values.push(id);
-
   const result = await db.query(
     `UPDATE property
-     SET ${fields.join(", ")}
-     WHERE id = $${values.length}
+     SET name = $1,
+         price = $2,
+         is_furnished = $3,
+         location = $4,
+         area = $5,
+         rooms_number = $6,
+         floor = $7,
+         is_sold = $8,
+         is_rent = $9,
+         owner = $10
+     WHERE id = $11
      RETURNING *`,
-    values,
+    [
+      property.name,
+      property.price,
+      property.is_furnished,
+      property.location,
+      property.area,
+      property.rooms_number,
+      property.floor,
+      property.is_sold,
+      property.is_rent,
+      property.owner,
+      id,
+    ],
   );
 
   if (result.rows.length === 0) {

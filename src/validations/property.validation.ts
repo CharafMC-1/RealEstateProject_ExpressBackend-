@@ -22,8 +22,9 @@ export const createPropertySchema = z.object({
   owner: z.string().nullable().optional(),
 });
 
-export const updatePropertySchema = createPropertySchema
-  .partial()
-  .refine((data) => Object.keys(data).length > 0, {
-    message: "At least one field must be provided",
-  });
+export const updatePropertySchema = createPropertySchema.extend({
+  rooms_number: z.number().int().positive().nullable(),
+  is_sold: z.boolean(),
+  is_rent: z.boolean(),
+  owner: z.string().nullable(),
+});
