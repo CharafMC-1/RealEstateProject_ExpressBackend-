@@ -112,7 +112,6 @@ export const updatePropertyController = async (req: Request, res: Response) => {
     });
   }
 };
-
 export const deletePropertyController = async (req: Request, res: Response) => {
   try {
     const id = Number(req.params.id);
@@ -137,6 +136,15 @@ export const deletePropertyController = async (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error("Error deleting property:", error);
+
+    if (
+      error instanceof Error &&
+      error.message === "Cannot delete a sold or rented property"
+    ) {
+      return res.status(400).json({
+        message: error.message,
+      });
+    }
 
     return res.status(500).json({
       message: "Error deleting property",

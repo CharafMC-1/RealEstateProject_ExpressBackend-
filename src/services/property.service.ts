@@ -124,11 +124,24 @@ export async function updateProperty(
 
   return result.rows[0] as Property;
 }
-
 export async function deleteProperty(id: number) {
-  const result = await db.query(
-    `DELETE from property where id=$1 returning id`,
+  const property = await db.query(
+    `SELECT id, is_sold, is_rent FROM property WHERE id=$1`,
     [id],
   );
+
+  if (property.rows.length === 0) {
+    return null;
+  }
+
+  if (property.rows[0].is_sold || property.rows[0].is_rent) {
+    throw new Error("Cannot delete a sold or rented property");
+  }
+
+  const result = await db.query(
+    `DELETE FROM property WHERE id=$1 RETURNING id`,
+    [id],
+  );
+
   return result.rows[0] || null;
 }
