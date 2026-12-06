@@ -1,10 +1,8 @@
 import type { Request, Response, NextFunction } from 'express';
 
-import { RegisterRequest } from '../../dto/registerRequest.ts';
 import { LoginRequest } from '../../dto/loginRequest.ts';
 
 import {
-    registerEmployee,
     loginEmployee,
     getCurrentEmployee
 } from '../services/auth.ts';
@@ -18,26 +16,6 @@ const cookieOptions = {
     maxAge: 15 * 60 * 1000,
 
 };
-
-export async function register(
-    req: Request,
-    res: Response,
-    next: NextFunction
-) {
-    try {
-        const data = RegisterRequest.parse(req.body);
-
-        const employee = await registerEmployee(data);
-
-        res.status(201).json({
-            message: 'Account created successfully',
-            user: employee
-        });
-
-    } catch (error) {
-        next(error);
-    }
-}
 
 export async function login(
     req: Request,

@@ -1,7 +1,6 @@
 import { Router } from 'express';
 
 import {
-    register,
     login,
     me,
     logout
@@ -11,7 +10,6 @@ import { authenticate } from '../middlewares/auth.ts';
 
 const router = Router();
 
-router.post('/register', register);
 
 router.post('/login', login);
 
