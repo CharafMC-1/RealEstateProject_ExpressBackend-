@@ -1,0 +1,34 @@
+import 'dotenv/config';
+import express from 'express';
+import cookieParser from 'cookie-parser';
+
+import { db } from './config/database.ts';
+import authRoutes from './src/routes/auth.ts';
+
+const app = express();
+
+const PORT = Number(process.env.PORT || 3000);
+
+if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET is missing');
+}
+
+app.use(express.json());
+
+app.use(cookieParser());
+
+app.use('/api/auth', authRoutes);
+
+
+db.query('SELECT NOW()')
+    .then(() => {
+        console.log('Database connected successfully');
+
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+    })
+    .catch(error => {
+        console.error('Database connection failed:', error);
+        process.exit(1);
+    });
