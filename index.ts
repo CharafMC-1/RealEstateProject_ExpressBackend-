@@ -4,7 +4,7 @@ import cookieParser from 'cookie-parser';
 
 import { db } from './config/database.ts';
 import authRoutes from './src/routes/auth.ts';
-
+import contractRoutes from './src/routes/contract.ts';
 const app = express();
 
 const PORT = Number(process.env.PORT || 3000);
@@ -18,6 +18,7 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.use('/api/auth', authRoutes);
+app.use('/api/contract', contractRoutes);
 
 
 db.query('SELECT NOW()')
