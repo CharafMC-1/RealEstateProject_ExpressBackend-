@@ -1,22 +1,6 @@
 import { db } from "../../config/database.ts";
-//type for creating a contract
-type CreateContractData = {
-  customer_id: number;
-  property_id: number;
-  type: string;
-  expiry_Date: string;
-  totalPrice: number;
-  first_installement: number;
-};
-
-//type for updating a contract
-type UpdateContractData = {
-  property_id: number;
-  type: string;
-  expiry_Date: string;
-  totalPrice: number;
-  first_installement: number;
-};
+import type { CreateContractData } from "../../dto/createContractRequest.ts";
+import type { UpdateContractData } from "../../dto/updateContractRequest.ts";
 
 export async function createContract(
   data: CreateContractData,
@@ -149,7 +133,7 @@ export async function toggleContractStatus(id: number) {
 /*
 
 To do: 
--make the DTOs of the types and implement Zod Validations
+-make the DTOs of the types and implement Zod Validations "Done"
 -Complete the architecture of this routes which are the routes, controller and use the authentication middleware in the routes
 
 Note that the Archive has to be just available for admin not any normal user can archive a contract also retrieving the
