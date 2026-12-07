@@ -43,7 +43,7 @@ CREATE TABLE contract(
     id  SERIAL PRIMARY KEY ,
     managemet_id INTEGER NOT NULL,
     property_id INTEGER NOT NULL,
-    status TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
     type TEXT NOT NULL,
     expiry_Date DATE NOT NULL,
     is_expired BOOLEAN NOT NULL,
