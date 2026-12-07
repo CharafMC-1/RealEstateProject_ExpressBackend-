@@ -53,9 +53,11 @@ export async function createContract(
 }
 
 // This function in order to get all the contracts information
-export async function getAllContracts() {
-  const result = await db.query(
-    `SELECT 
+export async function getAllContracts(page: number, limit: number) {
+    const offset = (page - 1) * limit;
+
+    const result = await db.query(
+        `SELECT
             c.*,
             m.customer_id,
             m.employee_id,
@@ -63,12 +65,24 @@ export async function getAllContracts() {
          FROM contract c
          INNER JOIN managemet m
             ON c.managemet_id = m.id
-         ORDER BY c.id DESC`,
-  );
+         ORDER BY c.id DESC
+         LIMIT $1 OFFSET $2`,
+        [limit, offset]
+    );
 
-  return result.rows;
+    const countResult = await db.query(
+        `SELECT COUNT(*) FROM contract`
+    );
+
+    const totalRecords = Number(countResult.rows[0].count);
+
+    return {
+        contracts: result.rows,
+        totalRecords,
+        currentPage: page,
+        totalPages: Math.ceil(totalRecords / limit)
+    };
 }
-
 // Get specific contract info
 export async function getContractById(id: number) {
   const result = await db.query(
