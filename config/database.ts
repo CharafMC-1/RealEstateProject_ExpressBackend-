@@ -1,7 +1,7 @@
 import "dotenv/config";
-import pg from "pg";
+import { Pool } from "pg";
 
-export const db = new pg.Pool({
+export const db = new Pool({
   user: process.env.POSTGRES_USER,
   password: process.env.POSTGRES_PASSWORD,
   database: process.env.POSTGRES_DB,
