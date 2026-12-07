@@ -1,11 +1,14 @@
-
 import "dotenv/config";
 import express from "express";
 import cookieParser from "cookie-parser";
 
 import { db } from "./config/database.ts";
+
 import authRoutes from "./src/routes/auth.ts";
 import contractRoutes from "./src/routes/contract.ts";
+import propertyRoutes from "./src/routes/property.routes.js";
+import employeeRoutes from "./src/routes/employee.routes.js";
+
 import { errorHandler } from "./src/middlewares/errorHandler.js";
 
 const app = express();
@@ -22,6 +25,8 @@ app.use(cookieParser());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/contract", contractRoutes);
+app.use("/api/properties", propertyRoutes);
+app.use("/api/employees", employeeRoutes);
 
 app.use(errorHandler);
 
