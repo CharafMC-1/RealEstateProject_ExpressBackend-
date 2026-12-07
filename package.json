@@ -1,3 +1,4 @@
+
 {
   "name": "realestateproject_expressbackend-",
   "version": "1.0.0",
@@ -12,7 +13,7 @@
   },
   "author": "Mohammad C.Charaf",
   "type": "module",
-  "main": "index.js",
+  "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch index.ts"
   },
@@ -27,6 +28,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
