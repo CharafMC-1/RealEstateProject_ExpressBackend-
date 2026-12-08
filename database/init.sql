@@ -4,7 +4,8 @@ CREATE TABLE customer(
     name TEXT NOT NULL,
     email TEXT UNIQUE NOT NULL,
     phoneNumber INTEGER UNIQUE NOT NULL,
-    gender TEXT NOT NULL
+    gender TEXT NOT NULL,
+    password_hash TEXT NOT NULL
 );
 
 CREATE TABLE employee(
@@ -43,7 +44,7 @@ CREATE TABLE contract(
     id  SERIAL PRIMARY KEY ,
     managemet_id INTEGER NOT NULL,
     property_id INTEGER NOT NULL,
-    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    status TEXT NOT NULL,
     type TEXT NOT NULL,
     expiry_Date DATE NOT NULL,
     is_expired BOOLEAN NOT NULL,
