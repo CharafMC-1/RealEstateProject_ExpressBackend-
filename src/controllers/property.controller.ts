@@ -1,4 +1,6 @@
-import type { Request, Response } from "express";
+import type { Request, Response, NextFunction } from "express";
+
+import { AppError } from "../utils/AppError.js";
 
 import {
   createProperty,
@@ -8,146 +10,145 @@ import {
   deleteProperty,
 } from "../services/property.service.js";
 
-export const createPropertyController = async (req: Request, res: Response) => {
+// CREATE PROPERTY
+export const createPropertyController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     const property = await createProperty(req.body);
 
     return res.status(201).json({
+      success: true,
       message: "Property created successfully",
       data: property,
     });
   } catch (error) {
-    console.error("Error creating property:", error);
-
-    return res.status(500).json({
-      message: "Error creating property",
-    });
+    return next(error);
   }
 };
 
+// GET ALL PROPERTIES (WITH PAGINATION)
 export const getAllPropertiesController = async (
   req: Request,
   res: Response,
+  next: NextFunction,
 ) => {
   try {
     const page = Number(req.query.page) || 1;
     const limit = Number(req.query.limit) || 10;
 
+    if (!Number.isInteger(page) || page < 1) {
+      throw new AppError("Page must be a positive integer", 400);
+    }
+
+    if (!Number.isInteger(limit) || limit < 1) {
+      throw new AppError("Limit must be a positive integer", 400);
+    }
+
     const properties = await getAllProperties(page, limit);
 
     return res.status(200).json({
+      success: true,
       message: "Properties retrieved successfully",
       data: properties,
     });
   } catch (error) {
-    console.error("Error retrieving properties:", error);
-
-    return res.status(500).json({
-      message: "Error retrieving properties",
-    });
+    return next(error);
   }
 };
 
+// GET PROPERTY BY ID
 export const getPropertyByIdController = async (
   req: Request,
   res: Response,
+  next: NextFunction,
 ) => {
   try {
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
-      return res.status(400).json({
-        message: "Invalid property ID",
-      });
+      throw new AppError("Invalid property ID", 400);
     }
 
     const property = await getPropertyById(id);
 
     if (!property) {
-      return res.status(404).json({
-        message: "Property not found",
-      });
+      throw new AppError("Property not found", 404);
     }
 
     return res.status(200).json({
+      success: true,
       message: "Property retrieved successfully",
       data: property,
     });
   } catch (error) {
-    console.error("Error retrieving property:", error);
-
-    return res.status(500).json({
-      message: "Error retrieving property",
-    });
+    return next(error);
   }
 };
 
-export const updatePropertyController = async (req: Request, res: Response) => {
+// UPDATE PROPERTY
+export const updatePropertyController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
-      return res.status(400).json({
-        message: "Invalid property ID",
-      });
+      throw new AppError("Invalid property ID", 400);
     }
 
     const property = await updateProperty(id, req.body);
 
     if (!property) {
-      return res.status(404).json({
-        message: "Property not found",
-      });
+      throw new AppError("Property not found", 404);
     }
 
     return res.status(200).json({
+      success: true,
       message: "Property updated successfully",
       data: property,
     });
   } catch (error) {
-    console.error("Error updating property:", error);
-
-    return res.status(500).json({
-      message: "Error updating property",
-    });
+    return next(error);
   }
 };
-export const deletePropertyController = async (req: Request, res: Response) => {
+
+// DELETE PROPERTY
+export const deletePropertyController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
-      return res.status(400).json({
-        message: "Invalid property ID",
-      });
+      throw new AppError("Invalid property ID", 400);
     }
 
     const property = await deleteProperty(id);
 
     if (!property) {
-      return res.status(404).json({
-        message: "Property not found",
-      });
+      throw new AppError("Property not found", 404);
     }
 
     return res.status(200).json({
+      success: true,
       message: "Property deleted successfully",
       data: property,
     });
   } catch (error) {
-    console.error("Error deleting property:", error);
-
     if (
       error instanceof Error &&
       error.message === "Cannot delete a sold or rented property"
     ) {
-      return res.status(400).json({
-        message: error.message,
-      });
+      return next(new AppError(error.message, 400));
     }
 
-    return res.status(500).json({
-      message: "Error deleting property",
-    });
+    return next(error);
   }
 };

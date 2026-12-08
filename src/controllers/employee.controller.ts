@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import type { Request, Response, NextFunction } from "express";
 
 import {
   createEmployee,
@@ -8,21 +8,24 @@ import {
   deleteEmployee,
 } from "../services/employee.service.js";
 
+import { AppError } from "../utils/AppError.js";
+
 // CREATE EMPLOYEE
-export const createEmployeeController = async (req: Request, res: Response) => {
+export const createEmployeeController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     const employee = await createEmployee(req.body);
 
     return res.status(201).json({
+      success: true,
       message: "Employee created successfully",
       data: employee,
     });
   } catch (error) {
-    console.error("Error creating employee:", error);
-
-    return res.status(500).json({
-      message: "Error creating employee",
-    });
+    return next(error);
   }
 };
 
@@ -30,21 +33,29 @@ export const createEmployeeController = async (req: Request, res: Response) => {
 export const getAllEmployeesController = async (
   req: Request,
   res: Response,
+  next: NextFunction,
 ) => {
   try {
     const page = Number(req.query.page) || 1;
     const limit = Number(req.query.limit) || 10;
 
+    if (!Number.isInteger(page) || page < 1) {
+      throw new AppError("Page must be a positive integer", 400);
+    }
+
+    if (!Number.isInteger(limit) || limit < 1) {
+      throw new AppError("Limit must be a positive integer", 400);
+    }
+
     const employees = await getAllEmployees(page, limit);
 
     return res.status(200).json({
+      success: true,
       message: "Employees retrieved successfully",
       data: employees,
     });
   } catch (error) {
-    return res.status(500).json({
-      message: "Error retrieving employees",
-    });
+    return next(error);
   }
 };
 
@@ -52,44 +63,42 @@ export const getAllEmployeesController = async (
 export const getEmployeeByIdController = async (
   req: Request,
   res: Response,
+  next: NextFunction,
 ) => {
   try {
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
-      return res.status(400).json({
-        message: "Invalid employee ID",
-      });
+      throw new AppError("Invalid employee ID", 400);
     }
 
     const employee = await getEmployeeById(id);
 
     if (!employee) {
-      return res.status(404).json({
-        message: "Employee not found",
-      });
+      throw new AppError("Employee not found", 404);
     }
 
     return res.status(200).json({
+      success: true,
       message: "Employee retrieved successfully",
       data: employee,
     });
   } catch (error) {
-    return res.status(500).json({
-      message: "Error retrieving employee",
-    });
+    return next(error);
   }
 };
 
 // UPDATE EMPLOYEE
-export const updateEmployeeController = async (req: Request, res: Response) => {
+export const updateEmployeeController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
-      return res.status(400).json({
-        message: "Invalid employee ID",
-      });
+      throw new AppError("Invalid employee ID", 400);
     }
 
     const updateEmployeeInfo = req.body;
@@ -97,48 +106,44 @@ export const updateEmployeeController = async (req: Request, res: Response) => {
     const employee = await updateEmployee(id, updateEmployeeInfo);
 
     if (!employee) {
-      return res.status(404).json({
-        message: "Employee not found",
-      });
+      throw new AppError("Employee not found", 404);
     }
 
     return res.status(200).json({
+      success: true,
       message: "Employee updated successfully",
       data: employee,
     });
   } catch (error) {
-    return res.status(500).json({
-      message: "Error updating employee",
-    });
+    return next(error);
   }
 };
 
 // DELETE EMPLOYEE
-export const deleteEmployeeController = async (req: Request, res: Response) => {
+export const deleteEmployeeController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
-      return res.status(400).json({
-        message: "Invalid employee ID",
-      });
+      throw new AppError("Invalid employee ID", 400);
     }
 
     const employee = await deleteEmployee(id);
 
     if (!employee) {
-      return res.status(404).json({
-        message: "Employee not found",
-      });
+      throw new AppError("Employee not found", 404);
     }
 
     return res.status(200).json({
+      success: true,
       message: "Employee deleted successfully",
       data: employee,
     });
   } catch (error) {
-    return res.status(500).json({
-      message: "Error deleting employee",
-    });
+    return next(error);
   }
 };
