@@ -30,6 +30,22 @@ CREATE TABLE property(
     is_sold BOOLEAN DEFAULT FALSE,
     is_rent BOOLEAN DEFAULT FALSE,
     owner TEXT DEFAULT NULL
+    CONSTRAINT property_owner_status_check CHECK (
+    (
+        owner IS NULL
+        AND is_rent = FALSE
+        AND is_sold = FALSE
+    )
+    OR
+    (
+        owner IS NOT NULL
+        AND (
+            (is_rent = TRUE AND is_sold = FALSE)
+            OR
+            (is_rent = FALSE AND is_sold = TRUE)
+        )
+    )
+)
     
     );
 CREATE TABLE managemet (
