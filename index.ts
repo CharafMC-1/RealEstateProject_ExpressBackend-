@@ -3,6 +3,8 @@ import express from "express";
 import cookieParser from "cookie-parser";
 
 import { db } from "./config/database.ts";
+import swaggerUi from "swagger-ui-express";
+import { swaggerSpec } from "./config/swagger.ts";
 
 import authRoutes from "./src/routes/auth.ts";
 import contractRoutes from "./src/routes/contract.ts";
@@ -27,6 +29,9 @@ app.use("/api/auth", authRoutes);
 app.use("/api/contract", contractRoutes);
 app.use("/api/properties", propertyRoutes);
 app.use("/api/employees", employeeRoutes);
+
+// Swagger documentation
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use(errorHandler);
 

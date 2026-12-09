@@ -16,6 +16,9 @@ export const createEmployeeController = async (
   res: Response,
   next: NextFunction,
 ) => {
+  console.log("CREATE EMPLOYEE CONTROLLER REACHED");
+  console.log("REQUEST BODY:", req.body);
+
   try {
     const employee = await createEmployee(req.body);
 
