@@ -26,10 +26,10 @@ export async function createContract(
       `INSERT INTO contract (
                 managemet_id, property_id, type,
                 expiry_Date, is_expired, totalPrice,
-                first_installement, remaining_balance
+                first_installement, remaining_balance,status
             )
             VALUES ($1, $2, $3, $4, $4::date < CURRENT_DATE,
-                    $5, $6, $5::numeric - $6::numeric)
+                    $5, $6, $5::numeric - $6::numeric,$7)
             RETURNING *`,
       [
         managemet_id,
@@ -38,6 +38,7 @@ export async function createContract(
         data.expiry_Date,
         data.totalPrice,
         data.first_installement,
+        data.status
       ],
     );
 

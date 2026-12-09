@@ -6,7 +6,9 @@ export const CreateContractRequest = z.object({
     type: z.string().trim().min(1),
     expiry_Date: z.string().date(),
     totalPrice: z.number().positive(),
-    first_installement: z.number().nonnegative()
+    first_installement: z.number().nonnegative(),
+    status: z.string().trim().min(1)
+
 }).refine(
     data => data.first_installement <= data.totalPrice,
     {
