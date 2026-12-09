@@ -54,3 +54,13 @@ CREATE TABLE contract(
     FOREIGN KEY (managemet_id) REFERENCES managemet(id)
 
 );
+
+-- Refresh Token Table
+CREATE TABLE refresh_tokens (
+    id SERIAL PRIMARY KEY,
+    employee_id INTEGER NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (employee_id) REFERENCES employee(id) ON DELETE CASCADE
+);
